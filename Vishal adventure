@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vishal Adventure - Level 1</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #87CEEB; touch-action: none; font-family: sans-serif; }
+        canvas { display: block; background: #a5f3fc; }
+        .ui { position: absolute; top: 10px; left: 10px; color: #ff4757; font-size: 20px; font-weight: bold; }
+        
+        /* നിന്റെ സ്കെച്ചിലെ ബട്ടണുകൾ പോലെ */
+        .controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; box-sizing: border-box; }
+        .btn-group { display: flex; gap: 10px; }
+        .btn { width: 65px; height: 65px; border-radius: 10px; background: rgba(0,0,0,0.5); border: 2px solid white; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="ui" id="life">❤️❤️❤️ LIFE</div>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div class="controls">
+        <div class="btn-group">
+            <button class="btn" id="lBtn">LEFT</button>
+            <button class="btn" id="rBtn">RIGHT</button>
+        </div>
+        <div class="btn-group">
+            <button class="btn" id="jBtn">JUMP</button>
+            <button class="btn" id="dBtn">DOWN</button>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    
+    const heroImg = new Image();
+    heroImg.src = 'hero_vishal.png'; // സ്പ്രൈറ്റ് ഷീറ്റ് ലിങ്ക്
+
+    let p = { x: 50, y: 0, dy: 0, dx: 0, dir: 1 };
+    let groundY;
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        groundY = canvas.height - 60;
+        p.y = groundY;
+    }
+
+    function drawScene() {
+        // മല (Hill/Slope) -
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height);
+        ctx.lineTo(0, groundY);
+        ctx.quadraticCurveTo(canvas.width/2, groundY - 200, canvas.width - 100, groundY);
+        ctx.lineTo(canvas.width, groundY);
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.fill();
+
+        // ഫിനിഷ് ലൈൻ
+        ctx.fillStyle = "black";
+        ctx.fillRect(canvas.width - 80, groundY - 10, 60, 10);
+    }
+
+    function drawHero() {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if(p.dir === -1) ctx.scale(-1, 1);
+        
+        // വിശാലിന്റെ സ്പ്രൈറ്റ് ഷീറ്റിൽ നിന്ന് ക്യാരക്ടറെ എടുക്കുന്നു
+        if(Math.abs(p.dx) > 0.1) {
+            // ഒാടുമ്പോൾ ഉള്ള ഭാഗം
+            ctx.drawImage(heroImg, 80, 800, 150, 200, -25, -70, 50, 70);
+        } else {
+            // നിൽക്കുമ്പോൾ ഉള്ള ഭാഗം
+            ctx.drawImage(heroImg, 250, 180, 500, 650, -30, -80, 60, 80);
+        }
+        ctx.restore();
+    }
+
+    function loop() {
+        ctx.clearRect(0,0,canvas.width, canvas.height);
+        drawScene();
+        
+        p.x += p.dx; p.y += p.dy; p.dx *= 0.8;
+        if(p.y < groundY) p.dy += 1; else { p.dy = 0; p.y = groundY; }
+        
+        drawHero();
+        requestAnimationFrame(loop);
+    }
+
+    window.onload = () => {
+        resize(); loop();
+        const ctrl = (id, action) => {
+            const el = document.getElementById(id);
+            el.ontouchstart = (e) => { e.preventDefault(); action(); };
+            el.onmousedown = action;
+        };
+        ctrl("lBtn", () => { p.dx = -8; p.dir = -1; });
+        ctrl("rBtn", () => { p.dx = 8; p.dir = 1; });
+        ctrl("jBtn", () => { if(p.dy === 0) p.dy = -15; });
+    };
+    window.onresize = resize;
+</script>
+</body>
+</html>
